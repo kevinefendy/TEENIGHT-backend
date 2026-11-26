@@ -12,6 +12,7 @@ import productRoutes from "./routes/product/product.route";
 import variantRoutes from "./routes/product-variant/variant.route";
 import orderRoutes from "./routes/order/order.route";
 import paymentRoutes from "./routes/payment/payment.route";
+import dashboardRoutes from "./routes/dashboard/dashboard.route";
 
 // Middleware
 import { authenticate } from "./middleware/auth.middleware";
@@ -24,7 +25,6 @@ const app = express();
 // ==========================================
 
 app.use(express.json());
-
 // ==========================================
 // TEST ROLE AUTHORIZATION
 // ==========================================
@@ -79,6 +79,7 @@ app.use("/api/v1/products", productRoutes);
 app.use("/api/v1/products", variantRoutes);
 app.use("/api/v1/orders", orderRoutes);
 app.use("/api/v1/payments", paymentRoutes);
+app.use("/api/v1/dashboard", dashboardRoutes);
 
 app.get("/api/v1/test-route", (req, res) => {
   res.json({
