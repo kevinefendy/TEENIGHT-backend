@@ -80,7 +80,6 @@ app.use("/api/v1/products", variantRoutes);
 app.use("/api/v1/orders", orderRoutes);
 app.use("/api/v1/payments", paymentRoutes);
 
-
 app.get("/api/v1/test-route", (req, res) => {
   res.json({
     success: true,
