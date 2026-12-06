@@ -29,12 +29,22 @@ const fileFilter = (
   file: Express.Multer.File,
   cb: multer.FileFilterCallback
 ) => {
-  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+  // Daftar mimetype yang diizinkan
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
-  if (allowedTypes.includes(file.mimetype)) {
+  // Cek berdasarkan mimetype terlebih dahulu
+  const isAllowedMimetype = allowedTypes.includes(file.mimetype);
+
+  // Ekstensi file yang diizinkan (lowercase untuk perbandingan)
+  const allowedExtensions = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
+  const fileExtension = path.extname(file.originalname).toLowerCase();
+  const isAllowedExtension = allowedExtensions.includes(fileExtension);
+
+  // Izinkan jika mimetype atau ekstensi valid
+  if (isAllowedMimetype || isAllowedExtension) {
     cb(null, true);
   } else {
-    cb(new Error("Format file harus JPG, PNG, atau WEBP"));
+    cb(new Error("Format file harus JPG, PNG, WEBP, atau GIF"));
   }
 };
 

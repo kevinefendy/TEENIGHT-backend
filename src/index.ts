@@ -1,6 +1,7 @@
 
 import "dotenv/config";
 import express from "express";
+import cors from "cors";
 
 import { pool } from "./config/db";
 
@@ -23,6 +24,7 @@ const app = express();
 // GLOBAL MIDDLEWARE
 // ==========================================
 
+app.use(cors());
 app.use(express.json());
 
 // ==========================================
