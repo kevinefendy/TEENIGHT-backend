@@ -29,5 +29,3 @@ Thumbs.db
 .vscode/
 .idea/
 
-# SSL certificates
-certs/
