@@ -20,18 +20,11 @@ import { authorize } from "./middleware/role.middleware";
 
 const app = express();
 
-// ==========================================
 // GLOBAL MIDDLEWARE
-// ==========================================
-
 app.use(cors());
 app.use(express.json());
 
-// ==========================================
 // TEST ROLE AUTHORIZATION
-// ==========================================
-
-// Test khusus Admin
 app.get(
   "/api/test/admin",
   authenticate,
@@ -44,7 +37,6 @@ app.get(
   }
 );
 
-// Test khusus Kasir
 app.get(
   "/api/test/cashier",
   authenticate,
@@ -57,7 +49,6 @@ app.get(
   }
 );
 
-// Test khusus Customer
 app.get(
   "/api/test/customer",
   authenticate,
@@ -70,10 +61,7 @@ app.get(
   }
 );
 
-// ==========================================
 // API ROUTES
-// ==========================================
-
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/collections", collectionRoutes);
@@ -89,10 +77,7 @@ app.get("/api/v1/test-route", (req, res) => {
   });
 });
 
-// ==========================================
 // DATABASE CONNECTION TEST
-// ==========================================
-
 app.get("/api/test-db", async (req, res) => {
   try {
     const result = await pool.query(
@@ -101,7 +86,7 @@ app.get("/api/test-db", async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: "Berhasil terhubung ke Neon PostgreSQL",
+      message: "Berhasil terhubung ke Aiven PostgreSQL",
       data: result.rows[0],
     });
   } catch (error) {
@@ -114,10 +99,7 @@ app.get("/api/test-db", async (req, res) => {
   }
 });
 
-// ==========================================
 // HOME ROUTE
-// ==========================================
-
 app.get("/", (req, res) => {
   res.json({
     success: true,
@@ -125,10 +107,7 @@ app.get("/", (req, res) => {
   });
 });
 
-// ==========================================
 // 404 HANDLER
-// ==========================================
-
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -136,23 +115,14 @@ app.use((req, res) => {
   });
 });
 
-// ==========================================
-// START SERVER
-// ==========================================
+// LOCAL SERVER ONLY
+if (process.env.NODE_ENV !== "production") {
+  const PORT = Number(process.env.PORT) || 3000;
 
-const PORT = Number(process.env.PORT) || 3000;
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
 
-const server = app.listen(PORT);
-
-server.on("listening", () => {
-  console.log(`Server running on port ${PORT}`);
-});
-
-server.on("error", (error: any) => {
-  if (error.code === "EADDRINUSE") {
-    console.error(`Port ${PORT} sudah digunakan oleh proses lain!`);
-  } else {
-    console.error("Gagal menjalankan server:", error);
-  }
-  process.exit(1);
-});
+// EXPORT FOR VERCEL
+export default app;
