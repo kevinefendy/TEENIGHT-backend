@@ -1,5 +1,4 @@
 import { Request, Response } from "express";
-import { unlink } from "fs/promises";
 import { pool } from "../../config/db";
 
 import {
@@ -32,17 +31,6 @@ const normalizeProductBody = (body: any) => {
   }
 
   return data;
-};
-
-// Menghapus file sementara Multer
-const removeTemporaryFile = async (filePath?: string) => {
-  if (!filePath) return;
-
-  try {
-    await unlink(filePath);
-  } catch (error) {
-    console.error("Gagal menghapus file sementara:", error);
-  }
 };
 
 // GET semua produk
@@ -132,7 +120,7 @@ export const createProduct = async (req: Request, res: Response) => {
 
     // Upload gambar jika admin mengirim file
     if (req.file) {
-      const uploaded = await uploadToCloudinary(req.file.path);
+      const uploaded = await uploadToCloudinary(req.file);
 
       finalImageUrl = uploaded.image_url;
       imagePublicId = uploaded.public_id;
@@ -184,8 +172,6 @@ export const createProduct = async (req: Request, res: Response) => {
     return res.status(500).json({
       message: "Gagal menambahkan produk",
     });
-  } finally {
-    await removeTemporaryFile(req.file?.path);
   }
 };
 
@@ -272,7 +258,7 @@ export const updateProduct = async (req: Request, res: Response) => {
 
     // Upload gambar baru jika admin mengirim file
     if (req.file) {
-      const uploaded = await uploadToCloudinary(req.file.path);
+      const uploaded = await uploadToCloudinary(req.file);
 
       uploadedPublicId = uploaded.public_id;
 
@@ -334,8 +320,6 @@ export const updateProduct = async (req: Request, res: Response) => {
     return res.status(500).json({
       message: "Gagal memperbarui produk",
     });
-  } finally {
-    await removeTemporaryFile(req.file?.path);
   }
 };
 
