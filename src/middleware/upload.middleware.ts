@@ -1,28 +1,12 @@
 
 import multer from "multer";
 import path from "path";
-import fs from "fs";
 
-const uploadDir = path.join(process.cwd(), "uploads");
-
-// Buat folder uploads jika belum tersedia
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, uploadDir);
-  },
-
-  filename: (req, file, cb) => {
-    const uniqueName = `${Date.now()}-${Math.round(
-      Math.random() * 1e9
-    )}`;
-
-    cb(null, `${uniqueName}${path.extname(file.originalname)}`);
-  },
-});
+// File disimpan di memory buffer (bukan disk).
+// Vercel hanya menyediakan filesystem read-only, jadi folder uploads/
+// tidak bisa dibuat di sana. File langsung diupload ke Cloudinary
+// dari buffer tanpa pernah disimpan ke disk.
+const storage = multer.memoryStorage();
 
 const fileFilter = (
   req: Express.Request,
